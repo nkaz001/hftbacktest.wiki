@@ -1,0 +1,129 @@
+Please see http://www.math.ualberta.ca/~cfrei/PIMS/Almgren5.pdf about overall order fill logic.
+
+Queue position models
+=====================
+
+Knowing your order's queue position is important to achieve accurate order fill simulation in backtesting depending on the liquidity of an order book and trading activities.
+If an exchange doesn't provide Market-By-Order, you have to guess it by modeling.
+HftBacktest currently only supports Market-By-Price that is most crypto exchanges provide and it provides the following queue position models for order fill simulation.
+
+.. image:: https://github.com/nkaz001/hftbacktest/blob/master/doc/images/liquidity-and-trade-activities.png
+
+RiskAverseQueueModel
+--------------------
+
+This model is the most conservative model in terms of the chance of fill in the queue.
+The decrease in quantity by cancellation or modification in the order book happens only at the tail of the queue so your order queue position doesn't change.
+The order queue position will be advanced only if a trade happens at the price.
+
+..  code-block:: python
+
+    from hftbacktest import RiskAverseQueueModel
+
+    hbt = HftBacktest(df,
+                      tick_size=0.01,
+                      lot_size=0.001,
+                      maker_fee=-0.00005,
+                      taker_fee=0.0007,
+                      order_latency=IntpOrderLatency(latency_data),
+                      queue_model=RiskAverseQueueModel()
+                      asset_type=Linear)
+
+
+
+ProbQueueModel
+--------------
+Based on a probability model according to your current queue position, the decrease in quantity happens at both the head and tail of the queue.
+So your queue position is also advanced according to the probability.
+This model is implemented as described in https://quant.stackexchange.com/questions/3782/how-do-we-estimate-position-of-our-order-in-order-book
+
+
+LogProbQueueModel
+~~~~~~~~~~~~~~~~~
+
+..  code-block:: python
+
+    from hftbacktest import LogProbQueueModel
+    hbt = HftBacktest(df,
+                      tick_size=0.01,
+                      lot_size=0.001,
+                      maker_fee=-0.00005,
+                      taker_fee=0.0007,
+                      order_latency=IntpOrderLatency(latency_data),
+                      queue_model=LogProbQueueModel()
+                      asset_type=Linear)
+
+IdentityProbQueueModel
+~~~~~~~~~~~~~~~~~~~~~~
+
+..  code-block:: python
+
+    from hftbacktest import IdentityProbQueueModel
+    hbt = HftBacktest(df,
+                      tick_size=0.01,
+                      lot_size=0.001,
+                      maker_fee=-0.00005,
+                      taker_fee=0.0007,
+                      order_latency=IntpOrderLatency(latency_data),
+                      queue_model=IdentityProbQueueModel()
+                      asset_type=Linear)
+
+SquareProbQueueModel
+~~~~~~~~~~~~~~~~~~~~
+
+..  code-block:: python
+
+    from hftbacktest import SquareProbQueueModel
+    hbt = HftBacktest(df,
+                      tick_size=0.01,
+                      lot_size=0.001,
+                      maker_fee=-0.00005,
+                      taker_fee=0.0007,
+                      order_latency=IntpOrderLatency(latency_data),
+                      queue_model=SquareProbQueueModel()
+                      asset_type=Linear)
+
+Implement a custom probability queue position model
+-------------------------------------------
+
+.. code-block:: python
+
+    @jitclass
+    class CustomProbQueueModel(ProbQueueModel):
+        def f(self, x):
+            # todo: custom formula
+            return x ** 3
+
+
+Implement a custom queue position model
+-----------------------------------
+You need to implement ``numba`` ``jitclass`` that has four methods:
+``new(self, order, hbt)``,
+``trade(self, order, qty, hbt)``,
+``depth(self, order, prev_qty, new_qty, hbt)``,
+``is_filled(self, order, hbt)``
+
+See `Queue position model implementation <https://github.com/nkaz001/hftbacktest/blob/master/hftbacktest/queue.py>`_ in detail.
+
+.. code-block:: python
+
+    @jitclass
+    class CustomQueuePositionModel:
+        def __init__(self):
+            pass
+
+        def new(self, order, hbt):
+            # todo: when a new order is submitted.
+            pass
+
+        def trade(self, order, qty, hbt):
+            # todo: when a trade happens.
+            pass
+
+        def depth(self, order, prev_qty, new_qty, hbt):
+            # todo: when the order book quantity at the price is changed.
+            pass
+
+        def is_filled(self, order, hbt):
+            # todo: check if a given order is filled.
+            return False
