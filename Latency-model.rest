@@ -4,7 +4,7 @@ Latency model
 Latency is an important factor that you need to take into account when you backtest your HFT strategy.
 HftBacktest has three types of latencies.
 
-.. image:: https://github.com/nkaz001/hftbacktest/blob/master/hftbacktest/doc/images/latencies.png
+.. image:: https://github.com/nkaz001/hftbacktest/blob/master/doc/images/latencies.png
 
 * Feed latency
 
@@ -21,7 +21,7 @@ This is the latency between the time you send an order request and the time it i
 This is the latency between the time the exchange processes an order request and the time the order response is received by the local.
 The response to your order fill is also affected by this type of latency.
 
-.. image:: https://github.com/nkaz001/hftbacktest/blob/master/hftbacktest/doc/images/latency-comparison.png
+.. image:: https://github.com/nkaz001/hftbacktest/blob/master/doc/images/latency-comparison.png
 
 HftBacktest provides the following latency models and you can also implement your own latency model.
 
