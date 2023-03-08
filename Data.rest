@@ -176,11 +176,12 @@ Example
 Validation
 ----------
 
-Before you start backtesting, you should check if the data is valid. Data that is received from crypto exchanges needs data cleaning and validation.
+Before you start backtesting, you should check if the data is valid. The data that is received from crypto exchanges needs data cleaning and validation.
 
 1. All `timestamp` should be in the correct order.
-2. You might find `local_timestamp` is advanced to `exch_timestamp` due to time-sync. As `local_timestamp - exch_timestamp` is
-used as latency, you need to set it to have the positive latency.
+
+2. You might find `local_timestamp` is advanced to `exch_timestamp` due to time-sync. As `local_timestamp - exch_timestamp` is used as latency, the value must be positive.
+
 3. Even though `local_timestamp` is in the correct order, `exch_timestamp` can be in the incorrect order.
 
 See the following example. `exch_timestamp` of `depth` feed is advanced to the prior `trade` feed even though `depth` feed
@@ -387,6 +388,5 @@ This should be converted into the following form. `hftbacktest` provides `correc
      - 0.005
 
 `-1` in `exch_timestamp` means that the event is not processed on exchange-side logic such as order fill. `-1` in `local_timestamp`
-means that the event is not recognized by the local. As building the order book consumes high resources, it cannot be separately
-generated for both local and exchange. So `DEPTH_EVENT` must have valid timestamps and be in the correct order.
+means that the event is not recognized by the local.
 
