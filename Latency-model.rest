@@ -4,7 +4,7 @@ Latency model
 Latency is an important factor that you need to take into account when you backtest your HFT strategy.
 HftBacktest has three types of latencies.
 
-.. image:: https://github.com/nkaz001/hftbacktest/blob/master/doc/images/latencies.png
+.. image:: https://github.com/nkaz001/hftbacktest/blob/master/docs/images/latencies.png
 
 * Feed latency
 
@@ -21,7 +21,7 @@ This is the latency between the time you send an order request and the time it i
 This is the latency between the time the exchange processes an order request and the time the order response is received by the local.
 The response to your order fill is also affected by this type of latency.
 
-.. image:: https://github.com/nkaz001/hftbacktest/blob/master/doc/images/latency-comparison.png
+.. image:: https://github.com/nkaz001/hftbacktest/blob/master/docs/images/latency-comparison.png
 
 HftBacktest provides the following latency models and you can also implement your own latency model.
 
@@ -110,8 +110,6 @@ This model interpolates order latency based on the actual order latency data.
 This is the most accurate among the provided models if you have the data with a fine time interval.
 You can collect the latency data by submitting unexecutable orders regularly.
 
-.. image:: images/feed_latency_vs_order_latency.png
-
 .. code-block:: python
 
     data = np.load('order_latency')
@@ -136,7 +134,7 @@ Data example
 
 Implement your own latency model
 ---------------------------------
-You need to implement ``numba`` ``jitclass`` that has two methods: ``entry(self, order, hbt)`` and ``response(self, order, hbt)``.
+You need to implement ``numba`` ``jitclass`` that has two methods: ``entry`` and ``response``.
 
 See `Latency model implementation <https://github.com/nkaz001/hftbacktest/blob/master/hftbacktest/latencies.py>`_
 
@@ -147,11 +145,11 @@ See `Latency model implementation <https://github.com/nkaz001/hftbacktest/blob/m
         def __init__(self):
             pass
 
-        def entry(self, order, hbt):
+        def entry(self, timestamp, order, proc):
             # todo: return order entry latency.
             return 0
 
-        def response(self, order, hbt):
+        def response(self, timestamp, order, proc):
             # todo: return order response latency.
             return 0
 
