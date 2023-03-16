@@ -7,7 +7,7 @@ Knowing your order's queue position is important to achieve accurate order fill 
 If an exchange doesn't provide Market-By-Order, you have to guess it by modeling.
 HftBacktest currently only supports Market-By-Price that is most crypto exchanges provide and it provides the following queue position models for order fill simulation.
 
-.. image:: https://github.com/nkaz001/hftbacktest/blob/master/doc/images/liquidity-and-trade-activities.png
+.. image:: https://github.com/nkaz001/hftbacktest/blob/master/docs/images/liquidity-and-trade-activities.png
 
 RiskAverseQueueModel
 --------------------
@@ -20,14 +20,16 @@ The order queue position will be advanced only if a trade happens at the price.
 
     from hftbacktest import RiskAverseQueueModel
 
-    hbt = HftBacktest(df,
-                      tick_size=0.01,
-                      lot_size=0.001,
-                      maker_fee=-0.00005,
-                      taker_fee=0.0007,
-                      order_latency=IntpOrderLatency(latency_data),
-                      queue_model=RiskAverseQueueModel()
-                      asset_type=Linear)
+    hbt = HftBacktest(
+        df,
+        tick_size=0.01,
+        lot_size=0.001,
+        maker_fee=-0.00005,
+        taker_fee=0.0007,
+        order_latency=IntpOrderLatency(latency_data),
+        queue_model=RiskAverseQueueModel()
+        asset_type=Linear
+    )
 
 
 
@@ -44,14 +46,17 @@ LogProbQueueModel
 ..  code-block:: python
 
     from hftbacktest import LogProbQueueModel
-    hbt = HftBacktest(df,
-                      tick_size=0.01,
-                      lot_size=0.001,
-                      maker_fee=-0.00005,
-                      taker_fee=0.0007,
-                      order_latency=IntpOrderLatency(latency_data),
-                      queue_model=LogProbQueueModel()
-                      asset_type=Linear)
+
+    hbt = HftBacktest(
+        df,
+        tick_size=0.01,
+        lot_size=0.001,
+        maker_fee=-0.00005,
+        taker_fee=0.0007,
+        order_latency=IntpOrderLatency(latency_data),
+        queue_model=LogProbQueueModel()
+        asset_type=Linear
+    )
 
 IdentityProbQueueModel
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -59,14 +64,17 @@ IdentityProbQueueModel
 ..  code-block:: python
 
     from hftbacktest import IdentityProbQueueModel
-    hbt = HftBacktest(df,
-                      tick_size=0.01,
-                      lot_size=0.001,
-                      maker_fee=-0.00005,
-                      taker_fee=0.0007,
-                      order_latency=IntpOrderLatency(latency_data),
-                      queue_model=IdentityProbQueueModel()
-                      asset_type=Linear)
+
+    hbt = HftBacktest(
+        df,
+        tick_size=0.01,
+        lot_size=0.001,
+        maker_fee=-0.00005,
+        taker_fee=0.0007,
+        order_latency=IntpOrderLatency(latency_data),
+        queue_model=IdentityProbQueueModel()
+        asset_type=Linear
+    )
 
 SquareProbQueueModel
 ~~~~~~~~~~~~~~~~~~~~
@@ -74,14 +82,17 @@ SquareProbQueueModel
 ..  code-block:: python
 
     from hftbacktest import SquareProbQueueModel
-    hbt = HftBacktest(df,
-                      tick_size=0.01,
-                      lot_size=0.001,
-                      maker_fee=-0.00005,
-                      taker_fee=0.0007,
-                      order_latency=IntpOrderLatency(latency_data),
-                      queue_model=SquareProbQueueModel()
-                      asset_type=Linear)
+
+    hbt = HftBacktest(
+        df,
+        tick_size=0.01,
+        lot_size=0.001,
+        maker_fee=-0.00005,
+        taker_fee=0.0007,
+        order_latency=IntpOrderLatency(latency_data),
+        queue_model=SquareProbQueueModel()
+        asset_type=Linear
+    )
 
 Implement a custom probability queue position model
 -------------------------------------------
@@ -97,11 +108,7 @@ Implement a custom probability queue position model
 
 Implement a custom queue position model
 -----------------------------------
-You need to implement ``numba`` ``jitclass`` that has four methods:
-``new(self, order, hbt)``,
-``trade(self, order, qty, hbt)``,
-``depth(self, order, prev_qty, new_qty, hbt)``,
-``is_filled(self, order, hbt)``
+You need to implement ``numba`` ``jitclass`` that has four methods: ``new``, ``trade``, ``depth``, ``is_filled``
 
 See `Queue position model implementation <https://github.com/nkaz001/hftbacktest/blob/master/hftbacktest/queue.py>`_ in detail.
 
@@ -112,18 +119,18 @@ See `Queue position model implementation <https://github.com/nkaz001/hftbacktest
         def __init__(self):
             pass
 
-        def new(self, order, hbt):
+        def new(self, order, proc):
             # todo: when a new order is submitted.
             pass
 
-        def trade(self, order, qty, hbt):
+        def trade(self, order, qty, proc):
             # todo: when a trade happens.
             pass
 
-        def depth(self, order, prev_qty, new_qty, hbt):
+        def depth(self, order, prev_qty, new_qty, proc):
             # todo: when the order book quantity at the price is changed.
             pass
 
-        def is_filled(self, order, hbt):
+        def is_filled(self, order, proc):
             # todo: check if a given order is filled.
             return False
