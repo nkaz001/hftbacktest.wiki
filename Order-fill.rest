@@ -1,4 +1,92 @@
-Please see http://www.math.ualberta.ca/~cfrei/PIMS/Almgren5.pdf about overall order fill logic.
+==========
+Order Fill
+==========
+
+Exchange model
+==============
+
+HftBacktest is a market-data replay-based backtesting tool, which means your order cannot make any changes to the simulated market, no market impact is considered. Therefore, one of the most important assumptions is that your order is small enough not to make any market impact. In the end, you must test it in a live market with real market participants and adjust your backtesting based on the discrepancies between the backtesting results and the live outcomes.
+
+Hftbacktest offers two types of exchange simulation. ``NoPartialFillExchange`` is the default exchange simulation where no partial fills occur. ``PartialFillExchange`` is the extended exchange simulation that accounts for partial fills in specific cases. Since the market-data replay-based backtesting cannot alter the market, some partial fill cases may still be unrealistic, such as taking market liquidity. This is because even if your order takes market liquidity, the replayed market data's market depth and trades cannot change. It is essential to understand the underlying assumptions in each backtesting simulation.
+
+NoPartialFillExchange
+---------------------
+
+Your order will be fully executed when:
+
+Buy order in the order book
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+* Your order price >= the best ask price
+* Your order price > sell trade price
+* Your order is at the front of the queue && your order price == sell trade price
+
+Sell order in the order book
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+* Your order price <= the best bid price
+* Your order price < buy trade price
+* Your order is at the front of the queue && your order price == buy trade price
+
+Liquidity-taking order
+~~~~~~~~~~~~~~~~~~~~~~
+Regardless of the quantity at the best, liquidity-taking orders will be fully executed at the best. Be aware that this may cause unrealistic fill simulations if you attempt to execute a large quantity.
+
+..  code-block:: python
+
+    from hftbacktest import NoPartialFillExchange
+
+    hbt = HftBacktest(
+        df,
+        tick_size=0.01,
+        lot_size=0.001,
+        maker_fee=-0.00005,
+        taker_fee=0.0007,
+        exchange_model=NoPartialFillExchange,  # Default
+        asset_type=Linear
+    )
+
+PartialFillExchange
+-------------------
+
+Your order will be fully executed when:
+
+Buy order in the order book
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+* Your order price >= the best ask price
+* Your order price > sell trade price
+
+Sell order in the order book
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+* Your order price <= the best bid price
+* Your order price < buy trade price
+
+
+Your order will be partially executed when:
+
+Buy order in the order book
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+* Filled by (remaining) sell trade quantity: your order is at the front of the queue && your order price == sell trade price
+
+Sell order in the order book
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+* Filled by (remaining) buy trade quantity: your order is at the front of the queue && your order price == buy trade price
+
+Liquidity-taking order
+~~~~~~~~~~~~~~~~~~~~~~
+Liquidity-taking orders will be executed based on the quantity of the order book, even though the best price and quantity do not change due to your execution. Be aware that this may cause unrealistic fill simulations if you attempt to execute a large quantity.
+
+..  code-block:: python
+
+    from hftbacktest import PartialFillExchange
+
+    hbt = HftBacktest(
+        df,
+        tick_size=0.01,
+        lot_size=0.001,
+        maker_fee=-0.00005,
+        taker_fee=0.0007,
+        exchange_model=PartialFillExchange,
+        asset_type=Linear
+    )
 
 Queue position models
 =====================
@@ -27,7 +115,7 @@ The order queue position will be advanced only if a trade happens at the price.
         maker_fee=-0.00005,
         taker_fee=0.0007,
         order_latency=IntpOrderLatency(latency_data),
-        queue_model=RiskAverseQueueModel()
+        queue_model=RiskAverseQueueModel()  # Default
         asset_type=Linear
     )
 
@@ -134,3 +222,10 @@ See `Queue position model implementation <https://github.com/nkaz001/hftbacktest
         def is_filled(self, order, proc):
             # todo: check if a given order is filled.
             return False
+
+References
+==========
+This is initially implemented as described in the following articles.
+
+* http://www.math.ualberta.ca/~cfrei/PIMS/Almgren5.pdf
+* https://quant.stackexchange.com/questions/3782/how-do-we-estimate-position-of-our-order-in-order-book
