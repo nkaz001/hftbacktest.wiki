@@ -223,6 +223,9 @@ See `Queue position model implementation <https://github.com/nkaz001/hftbacktest
             # todo: check if a given order is filled.
             return False
 
+        def reset(self):
+            pass
+
 References
 ==========
 This is initially implemented as described in the following articles.
