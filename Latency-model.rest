@@ -32,13 +32,16 @@ It's the most basic model that uses constant latencies. You just set the latenci
 ..  code-block:: python
 
     from hftbacktest import ConstantLatency
-    hbt = HftBacktest(df,
-                      tick_size=0.01,
-                      lot_size=0.001,
-                      maker_fee=-0.00005,
-                      taker_fee=0.0007,
-                      order_latency=ConstantLatency(entry_latency=50, response_latency=50),
-                      asset_type=Linear)
+
+    hbt = HftBacktest(
+        data,
+        tick_size=0.01,
+        lot_size=0.001,
+        maker_fee=-0.00005,
+        taker_fee=0.0007,
+        order_latency=ConstantLatency(entry_latency=50, response_latency=50),
+        asset_type=Linear
+    )
 
 
 Backward feed latency model
@@ -55,16 +58,21 @@ The latencies are calculated according to the given arguments as follows.
 .. code-block:: python
 
     from hftbacktest import BackwardFeedLatency
-    hbt = HftBacktest(df,
-                      tick_size=0.01,
-                      lot_size=0.001,
-                      maker_fee=-0.00005,
-                      taker_fee=0.0007,
-                      order_latency=BackwardFeedLatency(entry_latency_mul=1,
-                                                        resp_latency_mul=1,
-                                                        entry_latency=0,
-                                                        response_latency=0),
-                      asset_type=Linear)
+
+    hbt = HftBacktest(
+        data,
+        tick_size=0.01,
+        lot_size=0.001,
+        maker_fee=-0.00005,
+        taker_fee=0.0007,
+        order_latency=BackwardFeedLatency(
+            entry_latency_mul=1,
+            resp_latency_mul=1,
+            entry_latency=0,
+            response_latency=0
+        ),
+        asset_type=Linear
+    )
 
 
 Forward feed latency model
@@ -74,16 +82,21 @@ This model uses the next feed latency as order latencies using forward-looking i
 .. code-block:: python
 
     from hftbacktest import ForwardFeedLatency
-    hbt = HftBacktest(df,
-                      tick_size=0.01,
-                      lot_size=0.001,
-                      maker_fee=-0.00005,
-                      taker_fee=0.0007,
-                      order_latency=ForwardFeedLatency(entry_latency_mul=1,
-                                                       resp_latency_mul=1,
-                                                       entry_latency=0,
-                                                       response_latency=0),
-                      asset_type=Linear)
+
+    hbt = HftBacktest(
+        data,
+        tick_size=0.01,
+        lot_size=0.001,
+        maker_fee=-0.00005,
+        taker_fee=0.0007,
+        order_latency=ForwardFeedLatency(
+            entry_latency_mul=1,
+            resp_latency_mul=1,
+            entry_latency=0,
+            response_latency=0
+        ),
+        asset_type=Linear
+    )
 
 
 Feed latency model
@@ -93,16 +106,21 @@ This model uses the average of the latest and the next feed latency as order lat
 .. code-block:: python
 
     from hftbacktest import FeedLatency
-    hbt = HftBacktest(df,
-                      tick_size=0.01,
-                      lot_size=0.001,
-                      maker_fee=-0.00005,
-                      taker_fee=0.0007,
-                      order_latency=FeedLatency(entry_latency_mul=1,
-                                                resp_latency_mul=1,
-                                                entry_latency=0,
-                                                response_latency=0),
-                      asset_type=Linear)
+
+    hbt = HftBacktest(
+        data,
+        tick_size=0.01,
+        lot_size=0.001,
+        maker_fee=-0.00005,
+        taker_fee=0.0007,
+        order_latency=FeedLatency(
+            entry_latency_mul=1,
+            resp_latency_mul=1,
+            entry_latency=0,
+            response_latency=0
+        ),
+        asset_type=Linear
+    )
 
 Interpolated order latency model
 -----------------------------------
@@ -112,16 +130,19 @@ You can collect the latency data by submitting unexecutable orders regularly.
 
 .. code-block:: python
 
-    data = np.load('order_latency')
+    latency_data = np.load('order_latency')
 
     from hftbacktest import IntpOrderLatency
-    hbt = HftBacktest(df,
-                      tick_size=0.01,
-                      lot_size=0.001,
-                      maker_fee=-0.00005,
-                      taker_fee=0.0007,
-                      order_latency=IntpOrderLatency(data=data),
-                      asset_type=Linear)
+
+    hbt = HftBacktest(
+        data,
+        tick_size=0.01,
+        lot_size=0.001,
+        maker_fee=-0.00005,
+        taker_fee=0.0007,
+        order_latency=IntpOrderLatency(latency_data),
+        asset_type=Linear
+    )
 
 Data example
 ~~~~~~~~~~~~
@@ -136,7 +157,7 @@ Implement your own latency model
 ---------------------------------
 You need to implement ``numba`` ``jitclass`` that has two methods: ``entry`` and ``response``.
 
-See `Latency model implementation <https://github.com/nkaz001/hftbacktest/blob/master/hftbacktest/latencies.py>`_
+See `Latency model implementation <https://github.com/nkaz001/hftbacktest/blob/master/hftbacktest/models/latencies.py>`_
 
 .. code-block:: python
 
@@ -152,4 +173,7 @@ See `Latency model implementation <https://github.com/nkaz001/hftbacktest/blob/m
         def response(self, timestamp, order, proc):
             # todo: return order response latency.
             return 0
+
+        def reset(self):
+            pass
 
