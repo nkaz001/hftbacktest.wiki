@@ -35,7 +35,7 @@ Regardless of the quantity at the best, liquidity-taking orders will be fully ex
     from hftbacktest import NoPartialFillExchange
 
     hbt = HftBacktest(
-        df,
+        data,
         tick_size=0.01,
         lot_size=0.001,
         maker_fee=-0.00005,
@@ -79,7 +79,7 @@ Liquidity-taking orders will be executed based on the quantity of the order book
     from hftbacktest import PartialFillExchange
 
     hbt = HftBacktest(
-        df,
+        data,
         tick_size=0.01,
         lot_size=0.001,
         maker_fee=-0.00005,
@@ -109,7 +109,7 @@ The order queue position will be advanced only if a trade happens at the price.
     from hftbacktest import RiskAverseQueueModel
 
     hbt = HftBacktest(
-        df,
+        data,
         tick_size=0.01,
         lot_size=0.001,
         maker_fee=-0.00005,
@@ -136,7 +136,7 @@ LogProbQueueModel
     from hftbacktest import LogProbQueueModel
 
     hbt = HftBacktest(
-        df,
+        data,
         tick_size=0.01,
         lot_size=0.001,
         maker_fee=-0.00005,
@@ -154,7 +154,7 @@ IdentityProbQueueModel
     from hftbacktest import IdentityProbQueueModel
 
     hbt = HftBacktest(
-        df,
+        data,
         tick_size=0.01,
         lot_size=0.001,
         maker_fee=-0.00005,
@@ -172,7 +172,7 @@ SquareProbQueueModel
     from hftbacktest import SquareProbQueueModel
 
     hbt = HftBacktest(
-        df,
+        data,
         tick_size=0.01,
         lot_size=0.001,
         maker_fee=-0.00005,
@@ -198,7 +198,7 @@ Implement a custom queue position model
 -----------------------------------
 You need to implement ``numba`` ``jitclass`` that has four methods: ``new``, ``trade``, ``depth``, ``is_filled``
 
-See `Queue position model implementation <https://github.com/nkaz001/hftbacktest/blob/master/hftbacktest/queue.py>`_ in detail.
+See `Queue position model implementation <https://github.com/nkaz001/hftbacktest/blob/master/hftbacktest/models/queue.py>`_ in detail.
 
 .. code-block:: python
 
